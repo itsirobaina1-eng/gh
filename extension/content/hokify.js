@@ -42,8 +42,23 @@ async function handle(msg) {
         b.textContent.toLowerCase().includes('akzeptieren')
       ) || find('#onetrust-accept-btn-handler', '[class*="accept-all"]')
       if (cookieBtn) { cookieBtn.click(); await sleep(800) }
-      if (!window.location.href.includes('/login')) {
-        window.location.href = 'https://hokify.at/login'; return { navigating: true }
+
+      const onLoginPage = window.location.pathname.includes('/login')
+      if (!onLoginPage) {
+        // try clicking "Anmelden" in the header first
+        const loginLink = find(
+          'a[href*="/login"]', 'a[data-cy="login-link"]', '[class*="login-link"]'
+        ) || [...document.querySelectorAll('a, button')].find(el =>
+          el.textContent.trim().toLowerCase() === 'anmelden' ||
+          el.textContent.trim().toLowerCase() === 'einloggen'
+        )
+        if (loginLink) { loginLink.click(); return { navigating: true } }
+        // fallback URL variants
+        const tryUrl = window.location.hostname.includes('hokify.at')
+          ? 'https://hokify.at/de/login'
+          : 'https://hokify.at/login'
+        window.location.href = tryUrl
+        return { navigating: true }
       }
       await sleep(1200)
       const emailEl = find('input[type="email"]', 'input[name="email"]', 'input[placeholder*="E-Mail"]', '#email')
@@ -69,7 +84,7 @@ async function handle(msg) {
       if (f.jobType === 'Teilzeit') params.set('employment_type', 'part_time')
       if (f.jobType === 'Vollzeit') params.set('employment_type', 'full_time')
       const query = params.toString()
-      window.location.href = `https://hokify.at/jobs/oesterreich/${loc}` + (query ? '?' + query : '')
+      window.location.href = `https://hokify.at/de/jobs/oesterreich/${loc}` + (query ? '?' + query : '')
       return { ok: true }
     }
 

@@ -39,10 +39,31 @@ async function handle(msg) {
     case 'login': {
       const cookieBtn = find('[data-testid="consent-accept-all"]', 'button[class*="accept"]', '#onetrust-accept-btn-handler')
       if (cookieBtn) { cookieBtn.click(); await sleep(800) }
-      if (!window.location.href.includes('/user/login')) {
-        window.location.href = 'https://www.willhaben.at/iad/user/login'
+
+      const onLoginPage = ['/user/login', '/user/einloggen', '/login'].some(p => window.location.pathname.includes(p))
+      if (!onLoginPage) {
+        // try clicking the "Einloggen" link in the header first
+        const loginLink = find(
+          'a[href*="/user/login"]', 'a[href*="/user/einloggen"]',
+          'a[data-testid*="login"]', 'a[href*="login"]'
+        ) || [...document.querySelectorAll('a')].find(a =>
+          a.textContent.trim().toLowerCase() === 'einloggen' ||
+          a.textContent.trim().toLowerCase() === 'anmelden'
+        )
+        if (loginLink) {
+          loginLink.click()
+          return { navigating: true }
+        }
+        // fallback: try known URL variants
+        const tryUrls = [
+          'https://www.willhaben.at/iad/user/einloggen',
+          'https://www.willhaben.at/iad/user/login',
+          'https://www.willhaben.at/login',
+        ]
+        window.location.href = tryUrls[0]
         return { navigating: true }
       }
+
       await sleep(1000)
       const emailEl  = find('input[name="email"]', 'input[type="email"]', '#email')
       const passEl   = find('input[name="password"]', 'input[type="password"]', '#password')
@@ -62,7 +83,7 @@ async function handle(msg) {
       if (f.jobType === 'Teilzeit') { params.set('workingTimeModel', 'PART_TIME'); params.set('workingTimeModels', 'PART_TIME') }
       if (f.jobType === 'Vollzeit') { params.set('workingTimeModel', 'FULL_TIME'); params.set('workingTimeModels', 'FULL_TIME') }
       const query = params.toString()
-      window.location.href = 'https://www.willhaben.at/iad/jobs' + (query ? '?' + query : '')
+      window.location.href = 'https://www.willhaben.at/jobs' + (query ? '?' + query : '')
       return { ok: true }
     }
 

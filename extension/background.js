@@ -124,8 +124,8 @@ async function runSearch(settings, autoApply) {
 
 async function searchOnSite(site, creds, filters, autoApply, onProgress) {
   const url = site === 'willhaben'
-    ? 'https://www.willhaben.at/iad/jobs'
-    : 'https://hokify.at/jobs/oesterreich'
+    ? 'https://www.willhaben.at/jobs'
+    : 'https://hokify.at/de/jobs/oesterreich'
 
   onProgress(5, `${site}: Tab öffnen...`)
   const tab = await openTab(url)
