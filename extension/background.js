@@ -92,10 +92,23 @@ function progress(pct, label, count) {
 async function quickApplyOnTab(tabId, site) {
   progress(10, 'Jobs werden geladen...')
 
+  // inject content script if not already active
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      files: [`content/${site}.js`],
+    })
+  } catch {}
+
+  await delay(800)
+
   const extracted = await sendToTab(tabId, { action: 'extractJobs', site, filters: {} })
   const jobs = extracted?.jobs || []
 
-  if (jobs.length === 0) return { found: 0, applied: 0 }
+  if (jobs.length === 0) {
+    // return debug info so popup can show a hint
+    return { found: 0, applied: 0, debug: extracted?.debug }
+  }
 
   progress(30, `${jobs.length} Jobs gefunden`, `0 / ${jobs.length}`)
 

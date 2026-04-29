@@ -5,51 +5,65 @@
   <title>JobFinder</title>
   <link rel="stylesheet" href="popup.css">
 </head>
-<body class="simple">
+<body>
   <div class="app">
     <header class="header">
       <img src="icons/icon32.png" width="22" height="22" alt="">
       <span class="header-title">JobFinder</span>
     </header>
 
-    <!-- STEPS -->
-    <div class="steps" id="view-steps">
-      <div class="step">
-        <span class="step-num">1</span>
-        <span>Gehe zu <strong>Willhaben</strong> oder <strong>Hokify</strong> und melde dich an</span>
-      </div>
-      <div class="step">
-        <span class="step-num">2</span>
-        <span>Suche nach Stellen (z.B. "Verkäufer Linz")</span>
-      </div>
-      <div class="step">
-        <span class="step-num">3</span>
-        <span>Klicke unten — die Erweiterung bewirbt sich auf alle Jobs der Seite</span>
+    <!-- STEPS VIEW -->
+    <div id="view-steps">
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">1</span>
+          <span>Öffne <strong>Willhaben</strong> oder <strong>Hokify</strong> und melde dich an</span>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <span>Suche nach Jobs (z.B. "Verkäufer Linz")</span>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <span>Klicke unten — die Erweiterung bewirbt sich automatisch</span>
+        </div>
       </div>
 
-      <div class="site-status" id="site-status">
+      <div class="site-status">
         <span id="site-badge" class="badge-inactive">Kein unterstützter Tab aktiv</span>
       </div>
 
-      <button class="btn-big" id="btn-go" disabled>
-        Jetzt bewerben
-      </button>
-    </div>
-
-    <!-- PROGRESS -->
-    <div class="view-progress hidden" id="view-progress">
-      <div class="progress-label" id="prog-label">Starte...</div>
-      <div class="progress-track">
-        <div class="progress-fill" id="prog-fill"></div>
+      <div class="btn-group">
+        <button class="btn-big" id="btn-go" disabled>▶ Jetzt bewerben</button>
+        <button class="btn-diag" id="btn-diag" disabled>🔍 Diagnose</button>
       </div>
-      <div class="prog-count" id="prog-count"></div>
     </div>
 
-    <!-- RESULT -->
-    <div class="view-result hidden" id="view-result">
+    <!-- PROGRESS VIEW -->
+    <div class="view-hidden" id="view-progress">
+      <div class="progress-wrap">
+        <div class="progress-label" id="prog-label">Starte...</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="prog-fill"></div>
+        </div>
+        <div class="prog-count" id="prog-count"></div>
+      </div>
+    </div>
+
+    <!-- RESULT VIEW -->
+    <div class="view-hidden" id="view-result">
       <div class="result-icon" id="result-icon">✓</div>
       <div class="result-text" id="result-text"></div>
-      <button class="btn-reset" id="btn-reset">Zurück</button>
+      <button class="btn-reset" id="btn-reset">← Zurück</button>
+    </div>
+
+    <!-- DIAGNOSE VIEW -->
+    <div class="view-hidden" id="view-diag">
+      <div class="diag-header">
+        <strong>Diagnose-Bericht</strong>
+        <button class="btn-reset" id="btn-diag-back">← Zurück</button>
+      </div>
+      <pre class="diag-output" id="diag-output">Läuft...</pre>
     </div>
   </div>
   <script src="popup.js"></script>
