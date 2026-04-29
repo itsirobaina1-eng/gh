@@ -61,6 +61,12 @@ chrome.alarms.onAlarm.addListener(async alarm => {
 })
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg.action === 'quickApply') {
+    quickApplyOnTab(msg.tabId, msg.site)
+      .then(r => sendResponse(r))
+      .catch(e => sendResponse({ error: e.message }))
+    return true
+  }
   if (msg.action === 'startSearch') {
     runSearch(msg.settings, msg.autoApply)
       .then(r => sendResponse(r))
@@ -79,8 +85,46 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
 })
 
-function progress(pct, label) {
-  chrome.runtime.sendMessage({ type: 'progress', pct, label }).catch(() => {})
+function progress(pct, label, count) {
+  chrome.runtime.sendMessage({ type: 'progress', pct, label, count }).catch(() => {})
+}
+
+async function quickApplyOnTab(tabId, site) {
+  progress(10, 'Jobs werden geladen...')
+
+  const extracted = await sendToTab(tabId, { action: 'extractJobs', site, filters: {} })
+  const jobs = extracted?.jobs || []
+
+  if (jobs.length === 0) return { found: 0, applied: 0 }
+
+  progress(30, `${jobs.length} Jobs gefunden`, `0 / ${jobs.length}`)
+
+  let applied = 0
+  for (let i = 0; i < jobs.length; i++) {
+    const job = jobs[i]
+    progress(
+      30 + Math.round((i / jobs.length) * 65),
+      `Bewerbe: ${job.company || job.title}`,
+      `${i} / ${jobs.length}`
+    )
+    try {
+      await chrome.tabs.update(tabId, { url: job.url })
+      await waitForTabLoad(tabId)
+      await delay(1500)
+      const result = await sendToTab(tabId, { action: 'applyToJob', job, site })
+      if (result?.success) applied++
+    } catch {}
+    await delay(1000)
+  }
+
+  progress(100, 'Fertig!', `${applied} / ${jobs.length}`)
+
+  // save to history
+  const reports = await store.get('reports') || []
+  reports.unshift({ id: crypto.randomUUID(), date: new Date().toISOString(), found: jobs.length, applied, companies: [] })
+  await store.set({ reports: reports.slice(0, 50) })
+
+  return { found: jobs.length, applied }
 }
 
 async function runSearch(settings, autoApply) {

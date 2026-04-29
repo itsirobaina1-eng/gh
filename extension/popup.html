@@ -2,178 +2,56 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JobFinder</title>
   <link rel="stylesheet" href="popup.css">
 </head>
-<body>
+<body class="simple">
   <div class="app">
     <header class="header">
-      <div class="header-logo">
-        <img src="icons/icon32.png" alt="JobFinder" width="24" height="24">
-        <span class="header-title">JobFinder</span>
-      </div>
-      <div class="header-subtitle">Auto-Bewerben</div>
+      <img src="icons/icon32.png" width="22" height="22" alt="">
+      <span class="header-title">JobFinder</span>
     </header>
 
-    <nav class="tabs">
-      <button class="tab active" data-tab="search">Suche</button>
-      <button class="tab" data-tab="jobs">Jobs</button>
-      <button class="tab" data-tab="settings">Einstellungen</button>
-      <button class="tab" data-tab="reports">Berichte</button>
-    </nav>
-
-    <!-- SEARCH TAB -->
-    <section class="tab-content active" id="tab-search">
-      <div class="section">
-        <div class="form-group">
-          <label for="keywords">Stichwörter</label>
-          <input type="text" id="keywords" placeholder="z.B. Verkäufer, Lagerist..." autocomplete="off">
-        </div>
-        <div class="form-group">
-          <label for="location">Ort</label>
-          <input type="text" id="location" placeholder="z.B. Linz" autocomplete="off">
-        </div>
-        <div class="form-group">
-          <label for="jobType">Beschäftigungsart</label>
-          <select id="jobType">
-            <option value="all">Alle</option>
-            <option value="Vollzeit">Vollzeit</option>
-            <option value="Teilzeit">Teilzeit</option>
-          </select>
-        </div>
-
-        <div class="site-toggles">
-          <label class="toggle-row">
-            <span class="toggle-label">
-              <img src="icons/icon16.png" width="14" height="14" alt="">
-              Willhaben
-            </span>
-            <label class="switch">
-              <input type="checkbox" id="willhaben-enabled">
-              <span class="slider"></span>
-            </label>
-          </label>
-          <label class="toggle-row">
-            <span class="toggle-label">
-              <img src="icons/icon16.png" width="14" height="14" alt="">
-              Hokify
-            </span>
-            <label class="switch">
-              <input type="checkbox" id="hokify-enabled">
-              <span class="slider"></span>
-            </label>
-          </label>
-        </div>
-
-        <label class="toggle-row auto-apply-row">
-          <span class="toggle-label">Auto-Bewerben</span>
-          <label class="switch">
-            <input type="checkbox" id="auto-apply">
-            <span class="slider"></span>
-          </label>
-        </label>
+    <!-- STEPS -->
+    <div class="steps" id="view-steps">
+      <div class="step">
+        <span class="step-num">1</span>
+        <span>Gehe zu <strong>Willhaben</strong> oder <strong>Hokify</strong> und melde dich an</span>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <span>Suche nach Stellen (z.B. "Verkäufer Linz")</span>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <span>Klicke unten — die Erweiterung bewirbt sich auf alle Jobs der Seite</span>
       </div>
 
-      <div class="progress-wrap hidden" id="progress-wrap">
-        <div class="progress-bar-track">
-          <div class="progress-bar-fill" id="progress-bar"></div>
-        </div>
-        <div class="progress-label" id="progress-label">Läuft...</div>
+      <div class="site-status" id="site-status">
+        <span id="site-badge" class="badge-inactive">Kein unterstützter Tab aktiv</span>
       </div>
 
-      <div class="result-banner hidden" id="result-banner"></div>
+      <button class="btn-big" id="btn-go" disabled>
+        Jetzt bewerben
+      </button>
+    </div>
 
-      <div class="action-row">
-        <button class="btn btn-primary" id="btn-search">
-          <span class="btn-icon">&#128269;</span>
-          Suche starten
-        </button>
+    <!-- PROGRESS -->
+    <div class="view-progress hidden" id="view-progress">
+      <div class="progress-label" id="prog-label">Starte...</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-fill"></div>
       </div>
-    </section>
+      <div class="prog-count" id="prog-count"></div>
+    </div>
 
-    <!-- JOBS TAB -->
-    <section class="tab-content" id="tab-jobs">
-      <div class="jobs-toolbar">
-        <input type="text" id="jobs-filter" placeholder="Filtern..." class="filter-input">
-        <button class="btn btn-sm btn-ghost" id="btn-clear-jobs">Leeren</button>
-      </div>
-      <div class="jobs-list" id="jobs-list">
-        <div class="empty-state">Noch keine Jobs gefunden.</div>
-      </div>
-    </section>
-
-    <!-- SETTINGS TAB -->
-    <section class="tab-content" id="tab-settings">
-      <div class="settings-group">
-        <h3 class="settings-heading">Willhaben</h3>
-        <div class="form-group">
-          <label for="wh-email">E-Mail</label>
-          <input type="email" id="wh-email" placeholder="name@beispiel.at" autocomplete="off">
-        </div>
-        <div class="form-group">
-          <label for="wh-pass">Passwort</label>
-          <input type="password" id="wh-pass" placeholder="••••••••" autocomplete="off">
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <h3 class="settings-heading">Hokify</h3>
-        <div class="form-group">
-          <label for="hk-email">E-Mail</label>
-          <input type="email" id="hk-email" placeholder="name@beispiel.at" autocomplete="off">
-        </div>
-        <div class="form-group">
-          <label for="hk-pass">Passwort</label>
-          <input type="password" id="hk-pass" placeholder="••••••••" autocomplete="off">
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <h3 class="settings-heading">Zeitplan</h3>
-        <label class="toggle-row">
-          <span class="toggle-label">Tägliche Suche aktivieren</span>
-          <label class="switch">
-            <input type="checkbox" id="schedule-enabled">
-            <span class="slider"></span>
-          </label>
-        </label>
-        <div class="schedule-time" id="schedule-time-row">
-          <div class="form-group form-group-inline">
-            <label for="schedule-hour">Stunde</label>
-            <input type="number" id="schedule-hour" min="0" max="23" value="9" class="input-sm">
-          </div>
-          <div class="form-group form-group-inline">
-            <label for="schedule-minute">Minute</label>
-            <input type="number" id="schedule-minute" min="0" max="59" value="0" class="input-sm">
-          </div>
-        </div>
-        <label class="toggle-row">
-          <span class="toggle-label">Auto-Bewerben im Zeitplan</span>
-          <label class="switch">
-            <input type="checkbox" id="schedule-auto-apply">
-            <span class="slider"></span>
-          </label>
-        </label>
-      </div>
-
-      <div class="action-row">
-        <button class="btn btn-primary" id="btn-save">Speichern</button>
-      </div>
-      <div class="save-feedback hidden" id="save-feedback">Gespeichert!</div>
-    </section>
-
-    <!-- REPORTS TAB -->
-    <section class="tab-content" id="tab-reports">
-      <div class="reports-toolbar">
-        <button class="btn btn-sm btn-ghost" id="btn-clear-reports">Verlauf leeren</button>
-      </div>
-      <div class="reports-list" id="reports-list">
-        <div class="empty-state">Noch keine Berichte vorhanden.</div>
-      </div>
-    </section>
+    <!-- RESULT -->
+    <div class="view-result hidden" id="view-result">
+      <div class="result-icon" id="result-icon">✓</div>
+      <div class="result-text" id="result-text"></div>
+      <button class="btn-reset" id="btn-reset">Zurück</button>
+    </div>
   </div>
-
   <script src="popup.js"></script>
 </body>
 </html>
