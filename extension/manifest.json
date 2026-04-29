@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "JobFinder — Auto-Bewerben",
+  "short_name": "JobFinder",
+  "version": "1.1.0",
+  "description": "Automatische Job-Bewerbungen auf Willhaben.at und Hokify.at für Linz, Österreich.",
+  "permissions": ["storage","tabs","alarms","scripting","notifications"],
+  "host_permissions": [
+    "https://www.willhaben.at/*",
+    "https://hokify.at/*"
+  ],
+  "icons": {
+    "16":  "icons/icon16.png",
+    "32":  "icons/icon32.png",
+    "48":  "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "JobFinder – Auto-Bewerben",
+    "default_icon": {
+      "16":  "icons/icon16.png",
+      "32":  "icons/icon32.png",
+      "48":  "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://www.willhaben.at/*"], "js": ["content/willhaben.js"], "run_at": "document_idle" },
+    { "matches": ["https://hokify.at/*"],        "js": ["content/hokify.js"],    "run_at": "document_idle" }
+  ]
+}
